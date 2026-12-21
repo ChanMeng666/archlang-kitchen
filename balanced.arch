@@ -1,0 +1,13 @@
+plan "Galley" {
+  units mm
+  wall id=w exterior thickness 200 { (0,0) (4800,0) (4800,2150) (0,2150) close }
+  room id=k at (0,0) size 4800x2150 label "Kitchen" uses kitchen
+  door on w at 4000 width 900 swing into k
+  window on k.bottom at 2950 from start width 1200 sill 1200 head 2100
+  furniture id=left counter at (100,100) size 400x600
+  furniture id=hob stove at (500,100) size 600x600
+  furniture id=work counter at (1100,100) size 400x600
+  furniture id=sink kitchen_sink at (1500,100) size 800x600 clear front 1000
+  furniture id=prep counter at (2300,100) size 1200x600
+  furniture id=dw dishwasher at (2300,1450) size 600x600 rotate 180
+}

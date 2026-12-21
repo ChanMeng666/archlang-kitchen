@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水槽前的操作区 · ArchLang 厨房摆位实验</title>
+<style>
+:root{color-scheme:light;--bg:#f6f6f2;--ink:#182f30;--blue:#1a5757;--muted:#55696a;--rule:#d9dfdb;--a:#006958;--mint:#d8f2e4;--hot:#b04323;--warn:#ffe8db}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1280px;padding:0 clamp(18px,4vw,52px) 32px;margin:auto}
+header,.row,.controls,.tags,.op,.actions{display:flex;gap:12px;align-items:center;justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--rule)}.logo{font-size:18px;font-weight:750;letter-spacing:-.3px}
+.logo b{display:inline-grid;place-items:center;width:29px;height:29px;background:var(--blue);color:white;margin-right:10px;border-radius:6px;font:700 16px monospace}
+small,.muted,footer{color:var(--muted);font-size:13px}code,.mono,.numbers,output{font-family:Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.eyebrow,.step{color:var(--a);font:700 12px/1.4 Consolas,monospace;letter-spacing:.09em}
+h1{font-size:clamp(27px,3vw,39px);letter-spacing:-1px;line-height:1.26;margin:9px 0}
+h2{font-size:18px;margin:0}p{margin:0}.lede{padding:30px 0 24px}
+button{background:white;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--rule);border-radius:8px;padding:9px 14px}
+button:hover{border-color:var(--blue);background:#f4f9f7}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #c5792c;outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.board{display:grid;grid-template-columns:minmax(0,1fr) 338px;gap:18px}
+.panel{background:white;border:1px solid var(--rule);border-radius:15px;padding:22px;min-width:0}
+.graph{background-color:#f7faf8;background-image:radial-gradient(#dfe7e3 .85px,transparent .85px);background-size:15px 15px;border:1px solid #e0e8e4;border-radius:9px;margin:18px 0 0;overflow:hidden}
+.graph svg,.graph img{display:block;width:100%;height:auto;max-height:430px}
+.graph img{aspect-ratio:56/29;object-fit:contain} .graph [hidden]{display:none}
+.tag{background:var(--mint);color:var(--a);padding:5px 11px;border-radius:6px;font-size:13px;font-weight:650}
+.bad{color:var(--hot);background:var(--warn)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.tile{padding-left:14px;border-left:2px solid var(--rule)}.tile:first-child{border-color:var(--a)}
+.tile b{display:block;font:600 clamp(21px,2.1vw,27px)/1.22 Consolas,monospace;margin-top:5px}
+.controlbox{margin-top:19px;padding:14px 0 0;border-top:1px solid var(--rule)}
+input[type=range]{width:100%;margin:2px 0 0;accent-color:var(--blue);cursor:pointer}
+#ticks{display:flex;gap:2px;margin:14px 0 0;height:11px}#ticks i{flex:1;border-radius:2px;background:#82bfb0}
+#ticks .denied{background:#e69777}#ticks .here{background:var(--ink);transform:scaleY(1.55)}
+#choices{display:grid;gap:9px;margin:16px 0}
+.choice{display:block;width:100%;text-align:left;padding:12px 14px}
+.choice b{font-size:15px}.choice small{display:block;margin-top:4px;font-size:12px}.choice[aria-pressed=true] small{color:#dfefec}
+.score{font:600 14px Consolas,monospace}
+#detail{min-height:48px;margin:12px 0;font-size:14px}
+.actions{flex-wrap:wrap;gap:8px}.actions button{flex:1;font-size:14px;padding:10px 8px}
+.primary{color:white;background:var(--a);border-color:var(--a);font-weight:650}.primary:hover{background:#104b44}
+.summary{margin:16px 0;padding:18px 22px}
+summary{font-weight:650;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f4f7f5;padding:16px;border-radius:8px}
+footer{line-height:1.7}.op{gap:5px}.op button{padding:6px 10px;font-size:13px}
+@media(max-width:900px){.board{grid-template-columns:1fr}#choices{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:16px}.lede{padding:23px 0 19px}.logo{font-size:16px}}
+@media(max-width:560px){main{padding:0 13px 25px}.panel{padding:13px}.row{flex-wrap:wrap;gap:6px}header{padding:15px 0}.logo b{width:25px;height:25px;margin-right:6px}header small{font-size:11px}.lede .muted{font-size:14px}.tiles{gap:5px}.tile{padding-left:6px}.tile b{font-size:19px}.tile small{font-size:11px}.choice{padding:10px}.op button{font-size:12px}.graph{margin-top:12px}.choice .row{gap:2px}.score{font-size:13px}}
+@media(max-width:560px){.tiles{grid-template-columns:1.26fr 1fr 1fr}.tile b{font-size:clamp(14px,4.45vw,19px)}#detail{overflow-wrap:anywhere}}
+#language{color:var(--a);text-decoration:underline;text-underline-offset:4px;font-weight:600;margin-left:8px}
+#detail{overflow-wrap:anywhere}
+@media(max-width:560px){.off{display:none}.tile small{display:block;min-height:34px}.choice .row{display:block}.choice b{display:block}}
+</style>
+<main>
+<header><div class="logo"><b>⌑</b>ArchLang <span class="muted" data-en=" / Kitchen"> / 厨房摆位实验</span></div><div class="op"><small class="off" data-en="Offline demo">离线示范</small><a id="language" href="#en">English</a></div></header>
+<section class="lede">
+<div class="eyebrow">KITCHEN STUDY &nbsp; / &nbsp; 01</div>
+<h1 id="question" data-en="Leave room in front of the sink">给水槽前的操作区腾出空间</h1>
+<p class="muted" id="intro"></p>
+</section>
+<div class="board">
+<section class="panel">
+<div class="row"><h2 id="planLabel" data-en="Layout">摆位图</h2><div class="op"><button id="map" aria-pressed="true" data-en="Clearance">操作区</button><button id="native" aria-pressed="false" data-en="ArchLang plan">ArchLang 图纸</button></div></div>
+<div class="graph"><svg id="diagram" role="img" aria-label="厨房平面示意图"></svg><img hidden id="original" alt="用 ArchLang 编译的当前方案"></div>
+<div class="tiles" aria-live="polite">
+<div class="tile"><small data-en="Checked / required (mm)">已核净空 / mm</small><b id="space"></b></div>
+<div class="tile"><small data-en="Move (mm)">移动距离 / mm</small><b id="move"></b></div>
+<div class="tile"><small data-en="Offset (mm)">接点偏移 / mm</small><b id="offset"></b></div>
+</div>
+<div class="controlbox">
+<div class="row"><label for="slide" data-en="Slide the dishwasher along the wall">沿墙移动洗碗机</label><output id="at"></output></div>
+<div id="ticks" aria-hidden="true"></div><input type="range" min="0" value="0" step="1" id="slide">
+<div class="row muted"><span id="total"></span><span data-en="Green passes · Orange conflicts">绿色通过 · 橙色受限</span></div>
+</div>
+</section>
+<section class="panel">
+<div class="row"><h2 data-en="Compare layouts">选择方案</h2><span role="status" id="status" class="tag"></span></div>
+<div id="choices"></div>
+<div class="step">SOURCE DIFF</div>
+<pre id="change"></pre>
+<p id="detail"></p>
+<div class="actions"><button class="primary" id="download" data-en="Save .arch">保存 .arch</button><button id="json" data-en="Export JSON">导出数据</button></div>
+</section>
+</div>
+<details class="panel summary"><summary data-en="Inspect the .arch source and diagnostics">查看当前 .arch 源码与检查结果</summary><pre id="code"></pre><p class="muted" id="diagnostics"></p></details>
+<footer>
+<p id="notes"></p>
+<p data-en="Offset measures horizontal distance from the appliance centre to the supplied point. Measured clearance stops at the requested depth. Check routing, appliance doors and installation access separately.">沿墙偏移取设备中心与项目指定接点的横坐标差。实际管线、门板开启、检修空间及安装条件另核。净空读数以声明值为上限。</p>
+<p><code>strategies.mjs</code> <span data-en="ranks">排序</span> &nbsp; · &nbsp; <code>layout.mjs</code> <span data-en="generates and checks">生成并检查</span> &nbsp; · &nbsp; <code>service.mjs</code> <span data-en="remeasures the offset">独立复算</span></p>
+</footer>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), txt=(id,s)=>$(id).textContent=s;
+const zh = location.hash === '#zh' || (!location.hash && navigator.language.startsWith('zh'));
+const t = (en,cn) => zh ? cn : en;
+document.documentElement.lang = t('en','zh-CN');
+if(!zh){
+  document.title = 'ArchLang Kitchen | Dishwasher placement';
+  for(const el of document.querySelectorAll('[data-en]'))el.textContent=el.dataset.en;
+  $('language').href='#zh';
+  txt('language','中文');
+  $('original').alt='ArchLang drawing for this position';
+}
+window.addEventListener('hashchange',()=>location.reload());
+const data=JSON.parse($('data').textContent);
+const {rows,choices,dw,sink,items,w,h,border,door,pointX}=data;
+const start=rows.find(r=>r.x===dw.x);
+const diff=Math.max(0,start.declared-start.measured);
+if(diff)txt('question',t('The sink needs '+diff+' mm more space. Where can the dishwasher go?','水槽前还差 '+diff+' mm，洗碗机往哪儿移？'));
+txt('intro',t('The plan calls for '+start.declared+' mm in front of the sink. Move only the dishwasher and compare the trade-offs.',
+  '图纸要求水槽前留出 '+start.declared+' mm。固定其他物件，比较洗碗机的移动距离和接点偏移。'));
+txt('notes',t('ArchLang compiled and checked each sampled position at 100 mm intervals, plus the original position. ',
+  '按 100 mm 间隔枚举，另保留原位。每个位置均已用 ArchLang 单独编译并检查。')+
+  (pointX==null?t('No connection point supplied. Offset rankings are disabled.','缺少接点坐标，涉及接点的推荐已停用。'):
+  t('Connection on the lower wall at x = '+pointX+' mm.','项目指定接点位于下墙 x = '+pointX+' mm。')));
+txt('total',rows.filter(r=>r.pass).length+' / '+rows.length+t(' positions pass',' 个位置通过'));
+const menu=[{key:'original',title:t('Original','原始位置'),x:dw.x},...choices.map(c=>({...c,title:t(c.title,c.zh??c.title)}))];
+let selected=start;
+function diagram(r){
+  const root=$('diagram'), ink='#254443',good='#007661',bad='#ba4a27',tone=r.pass?good:bad;
+  root.replaceChildren();
+  root.setAttribute('viewBox',[-280,-320,w+560,h+650].join(' '));
+  root.setAttribute('aria-label',t('Dishwasher x = '+r.x+' mm. Verified depth '+r.measured+' mm.','洗碗机左缘 '+r.x+' mm，水槽前已核 '+r.measured+' mm'));
+  function add(tag,attrs,label){
+    const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+    if(label!=null)n.textContent=label;
+    root.append(n);return n;
+  }
+  const rect=(x,y,width,height,fill,stroke='none',sw=10,rx=0)=>add('rect',{x,y,width,height,fill,stroke,'stroke-width':sw,rx});
+  const path=(d,stroke,sw=10,dash='')=>add('path',{d,fill:'none',stroke,'stroke-width':sw,'stroke-dasharray':dash});
+  const label=(x,y,t,fill=ink,fs=94)=>add('text',{x,y,fill,'text-anchor':'middle','font-size':fs,'font-weight':600},t);
+  rect(-border,-border,w+2*border,h+2*border,ink);
+  rect(border,border,w-2*border,h-2*border,'#fffefa');
+  const win=data.window;
+  rect(win.x-win.w/2,h-border,win.w,2*border,'#e4f3f7',ink,10);
+  path('M'+(win.x-win.w/2)+' '+h+' h'+win.w,ink,12);
+  const {hinge,farJamb,leafEnd,radius}=door;
+  rect(Math.min(hinge.x,farJamb.x),-border,radius,border*2,'#fffefa');
+  path('M'+hinge.x+' '+hinge.y+' L'+leafEnd.x+' '+leafEnd.y,ink,22);
+  path('M'+farJamb.x+' '+farJamb.y+' A'+radius+' '+radius+' 0 0 '+(farJamb.x>hinge.x?1:0)+' '+leafEnd.x+' '+leafEnd.y,'#8aa29f',10);
+  label(w/2,-176,w+t(' mm  ·  centreline',' mm  ·  墙中线'),ink,96);
+  const sy=sink.y+sink.h;
+  rect(sink.x,sy,sink.w,Math.min(r.declared,h-border-sy),r.pass?'#dcf4e8':'#ffe0d0',tone,10).setAttribute('stroke-dasharray','36 23');
+  const cy=sy+Math.min(255,r.measured/2);
+  label(sink.x+sink.w/2,cy,t('Clearance','操作区'),tone,102);
+  label(sink.x+sink.w/2,cy+144,r.measured+' mm',tone,102);
+  for(const f of items){
+    if(f.id==='dw')continue;
+    rect(f.x,f.y,f.w,f.h,'#edeae0',ink,10);
+    if(f.kind==='kitchen_sink'){
+      rect(f.x+70,f.y+75,f.w-140,f.h-145,'#f8f9f6',ink,11,64);
+      path('M'+(f.x+f.w/2)+' '+f.y+' v160',ink,25);
+      label(f.x+f.w/2,f.y+368,t('Sink','水槽'),ink,106);
+    }else if(f.kind==='stove'){
+      for(const dx of [.27,.73])for(const dy of [.27,.73])
+        add('circle',{cx:f.x+f.w*dx,cy:f.y+f.h*dy,r:82,stroke:ink,'stroke-width':12,fill:'none'});
+    }else if(f.w>660)label(f.x+f.w/2,f.y+330,t('Prep','备餐台'),'#607371',96);
+  }
+  if(r.x!==dw.x)rect(dw.x,dw.y,dw.w,dw.h,'none','#788785',10).setAttribute('stroke-dasharray','36 26');
+  rect(r.x,dw.y,dw.w,dw.h,tone,ink,10,18);
+  path('M'+(r.x+58)+' '+(dw.y+80)+' h'+(dw.w-116),'white',10);
+  label(r.center,dw.y+345,t('Dishwasher','洗碗机'),'white',t(89,104));
+  if(pointX!=null){
+    add('circle',{cx:pointX,cy:h,r:55,fill:'#f7b147',stroke:'white','stroke-width':13});
+    label(Math.max(240,Math.min(w-240,pointX)),h+245,t('Point ','接点 ')+pointX,ink,96);
+  }
+}
+function select(row,key){
+  if(!row)return;
+  selected=row;
+  const i=rows.indexOf(row);
+  $('slide').value=i;
+  $('slide').setAttribute('aria-valuetext',row.x+' mm, '+(row.pass?t('pass','通过'):t('conflict','受限')));
+  txt('at','x = '+row.x+' mm');
+  txt('status',row.pass?t('Pass','本图检查通过'):t('Conflict','受限'));
+  $('status').className=row.pass?'tag':'tag bad';
+  txt('planLabel',menu.find(o=>o.key===key)?.title??t('Custom','自选位置'));
+  for(const el of $('choices').children)el.setAttribute('aria-pressed',String(el.dataset.key===key));
+  [...$('ticks').children].forEach((el,n)=>el.classList.toggle('here',n===i));
+  txt('space',row.measured+'/'+row.declared);txt('move',row.move);txt('offset',row.offset??t('Unknown','未知'));
+  txt('detail',row.pass?t('The requested depth is clear. No warnings reported. ','满足声明的操作区要求，所列检查未报警。')+
+    (row.offset==null?t('Offset unknown.','接点偏移未知。'):t('The centre is '+row.offset+' mm from the point along the wall.','设备中心与接点沿墙相差 '+row.offset+' mm。')):
+    (row.measured<row.declared?t('Short by '+(row.declared-row.measured)+' mm. ','水槽前仍缺 '+(row.declared-row.measured)+' mm。'):'')+row.codes.join(' · '));
+  const pos=x=>'at ('+x+','+dw.y+')';
+  txt('change',row.x===dw.x?'  '+pos(dw.x):'− '+pos(dw.x)+'\n+ '+pos(row.x));
+  txt('diagnostics',row.codes.join(' · ')||t('No diagnostics.','未报告诊断。'));txt('code',row.text);
+  txt('download',row.pass?t('Save .arch','保存 .arch'):t('Save conflict','下载受限稿'));
+  diagram(row);
+  $('original').src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(row.svg);
+}
+for(const item of menu){
+  const row=rows.find(r=>r.x===item.x);
+  const b=document.createElement('button');
+  b.className='choice';b.dataset.key=item.key;b.disabled=!row;
+  b.innerHTML='<div class="row"><b></b><span class="score"></span></div><small></small>';
+  b.querySelector('b').textContent=item.title;
+  b.querySelector('.score').textContent=row?'x '+row.x:'—';
+  b.querySelector('small').textContent=row?t('Move ','移动 ')+row.move+t(' mm  ·  Offset ',' mm  ·  偏移 ')+(row.offset==null?t('unknown','未知'):row.offset+' mm'):t('Missing data or no passing position','缺少所需数据或没有通过的位置');
+  b.onclick=()=>select(row,item.key);
+  $('choices').append(b);
+}
+$('slide').max=rows.length-1;
+for(const r of rows){const tick=document.createElement('i');if(!r.pass)tick.className='denied';$('ticks').append(tick)}
+$('slide').oninput=e=>select(rows[Number(e.target.value)],null);
+function mode(native){
+  $('original').hidden=!native;$('diagram').style.display=native?'none':'block';
+  $('map').setAttribute('aria-pressed',String(!native));$('native').setAttribute('aria-pressed',String(native));
+}
+$('map').onclick=()=>mode(false);$('native').onclick=()=>mode(true);
+function download(text,ext){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  a.download='kitchen-'+selected.x+(selected.pass?'':'-review')+'.'+ext;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('download').onclick=()=>download(selected.text,'arch');
+$('json').onclick=()=>{const {text,svg,...row}=selected;download(JSON.stringify({units:'mm',pointX,...row},null,2),'json')};
+select(start,'original');
+</script>
+</html>

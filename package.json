@@ -1,0 +1,21 @@
+{
+  "name": "archlang-kitchen",
+  "private": true,
+  "description": "Compare dishwasher positions against sink clearance, movement and a supplied connection point using ArchLang.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ChanMeng666/archlang-kitchen.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node check.mjs && node demo.mjs --check",
+    "demo": "node demo.mjs"
+  },
+  "dependencies": {
+    "@chanmeng666/archlang": "1.74.1"
+  }
+}
