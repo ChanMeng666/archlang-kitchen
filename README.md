@@ -34,9 +34,11 @@ node kitchen.mjs galley.arch 3100 my-study.html
 node service.mjs balanced.arch 3100
 ```
 
-The first command after the tests writes a new offline report and prints candidate measurements as JSON. Choose a fresh output name for each run. Omit the output path for JSON alone. Substitute `-` for 3100 to test a missing connection. The report includes all candidate sources and drawings, so share it only when you can share the plans.
+The first command after the tests writes a new offline report and prints candidate measurements as JSON. Choose a fresh output name for each run. Omit the output path for JSON alone. The report includes all candidate sources and drawings, so share it only when you can share the plans.
 
 The second program reads the saved plan independently. The balanced placement gives `{"center":2600,"pointX":3100,"offset":500}`. It needs no ranking code or report. Both programs import ArchLang from the published package root.
+
+For both commands, enter the connection's x coordinate as a decimal integer in millimetres. If the connection is unknown, replace `3100` with `-` or omit the coordinate when you don't need a report. The offset will be `null`.
 
 ## Add a ranking in one function
 
@@ -47,6 +49,8 @@ Append this object to the array in [strategies.mjs](strategies.mjs).
 ```
 
 Run `node kitchen.mjs galley.arch 3100 mine.html` and open the new report. The additional option should select x = 3200. Change 3200 to 1500 and try a fresh output name. The target now conflicts with the sink, so the nearest passing choice is 900. Lower scores win, with ties broken by movement and then x. Return `null` when a fact you need is missing.
+
+`npm test` checks that `index.html` matches the current rankings. After experimenting, remove the extra row before running the tests. To keep the ranking, run `npm run demo` to regenerate `index.html` first.
 
 | File | Role |
 |---|---|

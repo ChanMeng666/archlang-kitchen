@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { compile, describe, lint } from '@chanmeng666/archlang';
 import { makeReport } from './report.mjs';
 import { study } from './layout.mjs';
 import { recommend } from './strategies.mjs';
-import { readService } from './service.mjs';
+import { parsePoint, readService } from './service.mjs';
 
 const file = new URL('galley.arch', import.meta.url);
 const input = readFileSync(file, 'utf8');
@@ -76,7 +79,55 @@ const chosen = readFileSync(new URL('balanced.arch', import.meta.url), 'utf8');
 assert.equal(chosen, rows.find((r) => r.x === 2300).text);
 assert.equal(describe(chosen).furniture.find((f) => f.id === 'sink').clear.front.measured, 1000);
 assert.equal(readService(chosen, 3100).offset, 500);
+assert.equal(parsePoint(), null);
+assert.equal(parsePoint('3100'), 3100);
+for (const x of ['', 'abc', '3100.5', '3100.0000000000001', '9'.repeat(60000)]) {
+  assert.throws(() => parsePoint(x), { message: 'Supply point must be in integer millimetres.' });
+}
+assert.equal(readService(chosen, 100).offset, 2500);
+assert.equal(readService(chosen, 4700).offset, 2100);
+assert.throws(() => readService(chosen, 99), { message: 'Supply point outside the lower wall.' });
+assert.throws(() => readService(chosen, 4701), /outside/);
+assert.throws(() => readService(chosen, 3100.5), /integer millimetres/);
 assert.equal(readFileSync(file, 'utf8'), input);
 console.log(
   'OK missing data, infeasible and exact limits, rejection cases, exported solution, unchanged input.',
 );
+
+function cli(...args) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: new URL('.', import.meta.url),
+    encoding: 'utf8',
+  });
+  if (result.error) throw result.error;
+  return result;
+}
+
+function failsWith(args, message) {
+  const result = cli(...args);
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, '');
+  assert.equal(result.stderr, message + '\n');
+}
+
+const dir = mkdtempSync(join(tmpdir(), 'kitchen-'));
+const broken = join(dir, 'broken.arch');
+const existing = join(dir, 'existing.html');
+writeFileSync(broken, 'plan "厨房" {\r\n  @\r\n}');
+writeFileSync(existing, 'keep me');
+for (const script of ['service.mjs', 'kitchen.mjs']) {
+  const result = cli(script, 'balanced.arch', '-');
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stderr, '');
+  const data = JSON.parse(result.stdout);
+  assert.equal(data.pointX, null);
+  if (script === 'service.mjs') assert.deepEqual(data, { center: 2600, pointX: null, offset: null });
+  else assert.ok(data.rows.length === 41 && data.rows.every((row) => row.offset === null));
+  failsWith([script, broken, '3100'], `${broken}:2:3: Unexpected character "@"`);
+}
+failsWith(
+  ['kitchen.mjs', 'galley.arch', '3100', existing],
+  `Output file already exists. Choose a new name for ${existing}.`,
+);
+assert.equal(readFileSync(existing, 'utf8'), 'keep me');
+console.log('OK command-line supply points, one-line diagnostics and exclusive report creation.');

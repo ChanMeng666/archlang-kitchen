@@ -10,7 +10,9 @@ function requireFact(value, message) {
 // package's public resolved geometry. Never guess at an arbitrary source edit.
 function readPlan(source) {
   const result = compile(source);
-  requireFact(!result.errors.length && result.svg, result.errors[0]?.message ?? 'Compile failed.');
+  const [error] = result.errors;
+  if (error) throw new Error(error.message, { cause: error });
+  requireFact(result.svg, 'Compile failed.');
   const facts = describe(source),
     { ir, levels } = resolvePlan(source);
   requireFact(facts.ok && ir && !levels?.length && ir.units === 'mm', 'Single plan in mm required.');
